@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Trail — Unit 3: A Nation Invents Itself</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe4cf;--paper-2:#e6d7bb;--ink:#2e2417;--ink-soft:#6b5a40;
+    --forest:#3f5a3a;--forest-deep:#2c3f29;--rust:#b4571f;--rust-deep:#8f3f12;
+    --gold:#c79a3a;--line:#9c8862;--locked:#b6a888;--ok:#4f7a45;--bad:#a8472b;
+    --shadow:rgba(46,36,23,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Spectral",Georgia,serif;color:var(--ink);background-color:var(--paper);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(199,154,58,.14), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(63,90,58,.12), transparent 42%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    min-height:100vh;line-height:1.55;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 90px}
+  header{text-align:center;padding:10px 0 6px}
+  .kicker{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--rust-deep);font-weight:600}
+  h1{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(2rem,7vw,3.1rem);margin:.15em 0 .1em;line-height:1.02}
+  h1 em{font-style:italic;color:var(--forest-deep)}
+  .sub{font-style:italic;color:var(--ink-soft);font-size:1rem;margin-top:2px}
+  .rule{height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 18px);margin:16px auto 0;max-width:220px;opacity:.7}
+
+  .journal{background:var(--paper-2);border:1.5px solid var(--line);border-radius:4px;padding:14px 16px;margin:22px 0 30px;box-shadow:0 2px 0 var(--shadow), inset 0 0 40px rgba(199,154,58,.08)}
+  .journal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .who{font-family:"Fraunces",serif;font-size:1.05rem;font-weight:600}
+  .who .pencil{color:var(--rust);cursor:pointer;font-size:.8rem;text-decoration:underline;font-family:"Spectral";font-weight:400;margin-left:6px}
+  .pct{font-family:"Fraunces",serif;font-weight:800;font-size:1.4rem;color:var(--forest-deep)}
+  .bar{height:12px;background:#d8c7a4;border:1px solid var(--line);border-radius:20px;margin-top:10px;overflow:hidden}
+  .bar > span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--forest),var(--gold));transition:width .5s ease}
+  .journal-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{font-family:"Spectral";font-size:.86rem;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:6px 14px;border-radius:3px;cursor:pointer;transition:.15s}
+  .btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.small{font-size:.78rem;padding:4px 10px}
+
+  .trail{position:relative;padding-left:46px}
+  .trail::before{content:"";position:absolute;left:18px;top:14px;bottom:30px;width:0;border-left:3px dashed var(--line)}
+  .station{position:relative;margin-bottom:18px}
+  .node{position:absolute;left:-46px;top:2px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Fraunces";font-weight:800;border:2.5px solid var(--ink);background:var(--paper);z-index:2;font-size:1.05rem}
+  .station.done .node{background:var(--forest);color:#fff;border-color:var(--forest-deep)}
+  .station.current .node{background:var(--rust);color:#fff;border-color:var(--rust-deep);box-shadow:0 0 0 0 rgba(180,87,31,.5);animation:pulse 2s infinite}
+  .station.locked .node{background:#d8c7a4;color:var(--locked);border-color:var(--locked)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,87,31,.45)}70%{box-shadow:0 0 0 12px rgba(180,87,31,0)}100%{box-shadow:0 0 0 0 rgba(180,87,31,0)}}
+
+  .card{border:1.5px solid var(--line);border-radius:5px;background:var(--paper-2);box-shadow:0 2px 0 var(--shadow);overflow:hidden}
+  .station.locked .card{opacity:.55;filter:grayscale(.4)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;cursor:pointer;user-select:none}
+  .station.locked .card-head{cursor:not-allowed}
+  .card-title{font-family:"Fraunces";font-weight:600;font-size:1.12rem;line-height:1.2}
+  .card-title .lvl{font-size:.8rem;color:var(--rust);letter-spacing:1px;margin-left:4px}
+  .card-meta{font-size:.78rem;color:var(--ink-soft);font-style:italic}
+  .chev{font-size:.9rem;color:var(--ink-soft);transition:transform .2s}
+  .station.open .chev{transform:rotate(90deg)}
+  .badge-lock{font-size:.74rem;color:var(--ink-soft)}
+  .card-body{display:none;padding:0 16px 18px;border-top:1px dashed var(--line)}
+  .station.open:not(.locked) .card-body{display:block;animation:drop .25s ease}
+  @keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .intro{font-style:italic;color:var(--ink-soft);margin:14px 0 4px}
+  .callout{border-left:4px solid var(--gold);background:rgba(199,154,58,.14);padding:10px 14px;border-radius:0 4px 4px 0;margin:14px 0;font-size:.92rem}
+  .callout b{font-family:"Fraunces"}
+
+  .task{margin:18px 0;padding-bottom:6px}
+  .q{font-weight:500;margin-bottom:8px}
+  .q .num{font-family:"Fraunces";font-weight:800;color:var(--rust);margin-right:6px}
+  .gap input[type=text]{font-family:"Spectral";font-size:1rem;border:none;border-bottom:2px solid var(--line);background:rgba(255,255,255,.4);padding:2px 8px;min-width:120px;color:var(--ink)}
+  .gap input:focus{outline:none;border-color:var(--rust)}
+  .opts{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+  .opt{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1.5px solid var(--line);border-radius:4px;cursor:pointer;background:rgba(255,255,255,.3);transition:.12s}
+  .opt:hover{border-color:var(--ink)}
+  .opt input{accent-color:var(--rust)}
+  .opt.sel{border-color:var(--rust);background:rgba(180,87,31,.1)}
+  .opt.correct{border-color:var(--ok);background:rgba(79,122,69,.16)}
+  .opt.wrong{border-color:var(--bad);background:rgba(168,71,43,.14)}
+  .feedback{font-size:.86rem;margin-top:7px;font-style:italic;min-height:1.1em}
+  .feedback.ok{color:var(--ok)}
+  .feedback.no{color:var(--bad)}
+  .checklist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .selfdone{display:flex;align-items:flex-start;gap:9px;font-size:.92rem;cursor:pointer;line-height:1.35}
+  .selfdone input{width:18px;height:18px;margin-top:2px;accent-color:var(--forest);flex:0 0 auto}
+  .check-row{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .check-btn{font-family:"Fraunces";font-weight:600;font-size:.95rem;background:var(--forest);color:#fff;border:none;padding:9px 20px;border-radius:4px;cursor:pointer;transition:.15s}
+  .check-btn:hover{background:var(--forest-deep)}
+  .station-status{font-size:.85rem;font-style:italic;color:var(--ink-soft)}
+  .station-status.done{color:var(--ok);font-weight:600;font-style:normal}
+
+  .ov{position:fixed;inset:0;background:rgba(46,36,23,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .ov.show{display:flex}
+  .modal{background:var(--paper);border:2px solid var(--ink);border-radius:6px;max-width:430px;width:100%;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+  .modal h2{font-family:"Fraunces";margin:0 0 6px;font-size:1.4rem}
+  .modal p{font-size:.9rem;color:var(--ink-soft);margin:.3em 0 1em}
+  .modal input[type=text]{width:100%;font-family:"Spectral";font-size:1.05rem;padding:9px 12px;border:1.5px solid var(--line);border-radius:4px;background:#fff;margin-bottom:14px}
+  .code{font-family:"Fraunces";font-weight:600;font-size:1rem;letter-spacing:.5px;background:var(--paper-2);border:1.5px dashed var(--line);border-radius:4px;padding:14px;text-align:center;color:var(--forest-deep);word-break:break-all;margin-bottom:14px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  footer{text-align:center;margin-top:40px;font-size:.78rem;color:var(--ink-soft);font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Greenline 4 · The Learning Trail</div>
+    <h1>Unit 3 — <em>A Nation</em><br>Invents Itself</h1>
+    <div class="sub">Complete each camp to unlock the next stop on the trail.</div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="journal">
+    <div class="journal-top">
+      <div class="who">🧭 <span id="nameLabel">Traveller</span><span class="pencil" id="editName">change name</span></div>
+      <div class="pct"><span id="pctNum">0</span>%</div>
+    </div>
+    <div class="bar"><span id="barFill"></span></div>
+    <div class="journal-actions">
+      <button class="btn" id="showCode">📜 Show my progress</button>
+      <button class="btn small" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="trail" id="trail"></div>
+
+  <footer>
+    Your progress is saved only on this device — nothing is sent anywhere.<br>
+    The Trail · Greenline 4 · Unit 3
+  </footer>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modalInner"></div></div>
+
+<script>
+/* =========================================================
+   CONTENT — edit freely. Task types:
+   "gap"  fill-in (answers: array of accepted strings)
+   "mc"   multiple choice (options[], correct index)
+   "self" open task, single "done" checkbox
+   "checklist" several boxes, all must be ticked
+   IMPORTANT: keep the number & order of stations in sync
+   with the teacher dashboard (dashboard.html).
+   ========================================================= */
+const UNIT = "U3";
+const STATIONS = [
+  {
+    id:"s1", num:1, level:"★", title:"Adjective or Adverb?",
+    meta:"~15 min · Greenline 4 p.82–83",
+    intro:"Adjectives describe nouns; adverbs describe verbs. Watch out for the senses!",
+    callout:"<b>Sense verbs</b> (look, feel, taste, smell, sound) take an <b>adjective</b>, not an adverb: <i>The bread tasted <u>good</u>.</i> (not “well”)",
+    tasks:[
+      {type:"gap", q:"The pioneers worked ___ (hard) to reach Oregon.", answers:["hard"]},
+      {type:"mc", q:"After weeks at sea, the food on the ship tasted ___.",
+       options:["badly","bad","worsely"], correct:1},
+      {type:"gap", q:"She spoke ___ (quiet) so that the children could sleep.", answers:["quietly"]},
+      {type:"gap", q:"When they saw the Statue of Liberty, the immigrants felt ___ (happy).", answers:["happy"]}
+    ]
+  },
+  {
+    id:"s2", num:2, level:"★★", title:"Participles as Adjectives",
+    meta:"~15 min · Greenline 4 p.84",
+    intro:"Use participles to describe feelings and the things that cause them.",
+    callout:"<b>-ing</b> describes what <i>causes</i> the feeling (<i>an exhaust<u>ing</u> journey</i>). <b>-ed</b> describes who <i>has</i> the feeling (<i>the exhaust<u>ed</u> travellers</i>).",
+    tasks:[
+      {type:"mc", q:"The crossing was ___, so everyone arrived ___.",
+       options:["exhausted … exhausting","exhausting … exhausted","exhausting … exhausting"], correct:1},
+      {type:"gap", q:"The ___ (frighten) children were crying for their parents.", answers:["frightened"]},
+      {type:"gap", q:"The view from the deck was absolutely ___ (amaze).", answers:["amazing"]},
+      {type:"gap", q:"They felt ___ (relieve) when they finally reached land.", answers:["relieved"]}
+    ]
+  },
+  {
+    id:"s3", num:3, level:"★", title:"Conditional II — Unreal Present",
+    meta:"~15 min · Greenline 4 p.46",
+    intro:"Imagining things that aren't true now. Form: if + past, would + infinitive.",
+    tasks:[
+      {type:"gap", q:"If the settlers had more supplies, they ___ (not / starve) on the trail.",
+       answers:["wouldn't starve","would not starve"]},
+      {type:"gap", q:"If I ___ (be) a pioneer, I would be terrified of the river crossings.",
+       answers:["were","was"]},
+      {type:"mc", q:"Which sentence is a correct Conditional II?",
+       options:["If they would have a map, they wouldn't get lost.",
+                "If they had a map, they wouldn't get lost.",
+                "If they have a map, they won't get lost."], correct:1},
+      {type:"gap", q:"She ___ (travel) west if she weren't afraid of the journey.", answers:["would travel"]}
+    ]
+  },
+  {
+    id:"s4", num:4, level:"★★", title:"Conditional III — Unreal Past",
+    meta:"~20 min · Greenline 4 p.87",
+    intro:"Looking back at the past and imagining it differently — “If these things hadn't been invented …”.",
+    callout:"<b>Form:</b> if + past perfect, <i>would/could have</i> + past participle. Both the condition <b>and</b> the result are in the <b>past</b>.",
+    tasks:[
+      {type:"gap", q:"If Edison hadn't invented the light bulb, evenings ___ (be) very different back then.",
+       answers:["would have been"]},
+      {type:"mc", q:"Choose the correct Conditional III:",
+       options:["If the trail was safer, more families would survive.",
+                "If the trail had been safer, more families would have survived.",
+                "If the trail would have been safer, more families would have survived."], correct:1},
+      {type:"gap", q:"If the telegraph ___ (not / be) developed, the Pony Express would have lasted longer.",
+       answers:["hadn't been","had not been"]},
+      {type:"gap", q:"They could have crossed sooner if they ___ (find) a shallow part of the river.",
+       answers:["had found"]}
+    ]
+  },
+  {
+    id:"s5", num:5, level:"★★★", title:"Mixed Conditional",
+    meta:"~20 min · extension",
+    intro:"A past condition with a present result — the trickiest one.",
+    callout:"<b>Decision-helper:</b> Ask yourself — <i>“Does the result still apply <u>today</u>?”</i> If <b>yes</b> → Mixed Conditional (<i>would + infinitive</i>). If the result was also in the <b>past</b> → Conditional III (<i>would have + past participle</i>).",
+    tasks:[
+      {type:"mc", q:"“They emigrated in 1850, so they don't speak German at home now.” The unreal version is:",
+       options:["If they hadn't emigrated, they wouldn't have spoken German.",
+                "If they hadn't emigrated, they would still speak German at home.",
+                "If they didn't emigrate, they wouldn't speak German."], correct:1},
+      {type:"gap", q:"If he ___ (not / leave) Ireland, he wouldn't be an American citizen today.",
+       answers:["hadn't left","had not left"]},
+      {type:"gap", q:"She would understand the documents now if she ___ (learn) English back then.",
+       answers:["had learned","had learnt"]},
+      {type:"mc", q:"Which sentence is Mixed (past cause → present result)?",
+       options:["If she had studied, she would have passed.",
+                "If she had studied, she would know the answer now.",
+                "If she studied, she would pass."], correct:1}
+    ]
+  },
+  {
+    id:"s6", num:6, level:"★★", title:"Linking Words",
+    meta:"~15 min · Greenline 4 p.86",
+    intro:"Connectives make your writing flow and show how ideas relate.",
+    callout:"<b>Contrast:</b> although, even though · <b>Reason:</b> because, since, as · <b>Time:</b> when, as soon as, once",
+    tasks:[
+      {type:"mc", q:"___ the journey was dangerous, millions of pioneers still travelled west.",
+       options:["Because","Although","As soon as"], correct:1},
+      {type:"gap", q:"Many families left their homes ___ they hoped for a better life. (reason)",
+       answers:["because","since","as"]},
+      {type:"gap", q:"___ the telegraph lines connected the coasts, messages could travel instantly. (time)",
+       answers:["as soon as","when","once"]},
+      {type:"mc", q:"Pick the best connective: “The Pony Express was fast; ___, it was soon replaced.”",
+       options:["because","however","as soon as"], correct:1}
+    ]
+  },
+  {
+    id:"s7", num:7, level:"★★", title:"The Comment — Structure & Arguments",
+    meta:"~25 min · text type",
+    intro:"A comment states your opinion and backs it up. Learn the parts and the moves.",
+    callout:"<b>Structure:</b> 1) <b>Introduction</b> – name the issue + state your opinion · 2) <b>Main part</b> – arguments + examples, and address one counter-argument · 3) <b>Conclusion</b> – sum up / restate your opinion.",
+    tasks:[
+      {type:"mc", q:"Which sentence belongs in the INTRODUCTION of a comment?",
+       options:["For example, my own grandparents emigrated in 1955.",
+                "In this comment I will argue that immigration enriches a country.",
+                "To sum up, the advantages clearly outweigh the disadvantages."], correct:1},
+      {type:"mc", q:"“Some people claim that … . However, this overlooks the fact that …” — this move is:",
+       options:["giving a personal example",
+                "introducing and refuting a counter-argument",
+                "writing the conclusion"], correct:1},
+      {type:"mc", q:"Which phrase best introduces a COUNTER-argument?",
+       options:["On the other hand, some argue that …",
+                "Firstly, the most important point is …",
+                "All in all, I am convinced that …"], correct:0},
+      {type:"mc", q:"Which is the correct order of a comment?",
+       options:["arguments → opinion → issue",
+                "issue & opinion → arguments & counter-argument → conclusion",
+                "conclusion → examples → opinion"], correct:1}
+    ]
+  },
+  {
+    id:"s8", num:8, level:"★★★", title:"The Comment — Write & Check",
+    meta:"~30 min · hand-in",
+    intro:"Now write your own comment (about 180–220 words). Your teacher will read it in class.",
+    callout:"<b>Useful phrases</b> — Opinion: <i>In my view … / I am convinced that …</i> · Adding: <i>Furthermore … / What is more …</i> · Counter: <i>Admittedly … , but …</i> · Conclusion: <i>All things considered …</i>",
+    tasks:[
+      {type:"self", q:"<b>Task:</b> “Some people say that social media brings the world closer together, while others believe it pushes people apart. Write a comment giving your opinion.” Plan your arguments before you start."},
+      {type:"checklist", q:"Self-check your comment before you hand it in — tick every box:",
+       items:["My introduction names the issue AND states my opinion.",
+              "I give at least two arguments, each with an example.",
+              "I address one counter-argument and respond to it.",
+              "I use linking words to connect my ideas.",
+              "I use adjectives/adverbs to make my style more interesting.",
+              "My conclusion restates my opinion clearly."]},
+      {type:"self", q:"I have finished my comment and will hand it in / bring it to class."}
+    ]
+  }
+];
+
+/* =========================================================
+   ENGINE
+   ========================================================= */
+const KEY = "trail_"+UNIT+"_v1";
+const $ = s => document.querySelector(s);
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {} }catch(e){ return {} } }
+function save(st){ localStorage.setItem(KEY, JSON.stringify(st)); }
+let state = load();
+if(!state.done) state.done = {};
+if(typeof state.name !== "string") state.name = "";
+function norm(s){ return (s||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[.,!?]+$/,""); }
+
+function firstLockedIndex(){
+  for(let i=0;i<STATIONS.length;i++){ if(!state.done[STATIONS[i].id]) return i; }
+  return STATIONS.length;
+}
+function render(){
+  const trail = $("#trail"); trail.innerHTML = "";
+  const curIdx = firstLockedIndex();
+  STATIONS.forEach((s,i)=>{
+    const done = !!state.done[s.id];
+    const locked = i > curIdx;
+    const current = i === curIdx && !done;
+    const el = document.createElement("div");
+    el.className = "station" + (done?" done":"") + (locked?" locked":"") + (current?" current":"");
+    el.dataset.id = s.id;
+    el.innerHTML = `
+      <div class="node">${done? "✓" : (locked? "🔒" : s.num)}</div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">${s.title}<span class="lvl">${s.level}</span></div>
+            <div class="card-meta">${s.meta}</div>
+          </div>
+          ${locked ? `<span class="badge-lock">🔒 finish previous camp</span>` : `<span class="chev">▸</span>`}
+        </div>
+        <div class="card-body"></div>
+      </div>`;
+    trail.appendChild(el);
+    const head = el.querySelector(".card-head");
+    head.addEventListener("click", ()=>{
+      if(locked) return;
+      const opening = !el.classList.contains("open");
+      document.querySelectorAll(".station.open").forEach(o=>o.classList.remove("open"));
+      if(opening){ el.classList.add("open"); buildBody(el, s); }
+    });
+  });
+  updateProgress();
+}
+function buildBody(el, s){
+  const body = el.querySelector(".card-body");
+  if(body.dataset.built) return;
+  body.dataset.built = "1";
+  let html = `<p class="intro">${s.intro}</p>`;
+  if(s.callout) html += `<div class="callout">${s.callout}</div>`;
+  s.tasks.forEach((t,idx)=>{
+    html += `<div class="task" data-ti="${idx}"><div class="q"><span class="num">${idx+1}.</span>${t.q}</div>`;
+    if(t.type==="gap"){
+      html += `<div class="gap"><input type="text" placeholder="your answer…" autocomplete="off"></div>`;
+    } else if(t.type==="mc"){
+      html += `<div class="opts">`;
+      t.options.forEach((o,oi)=>{ html += `<label class="opt"><input type="radio" name="${s.id}_${idx}" value="${oi}"><span>${o}</span></label>`; });
+      html += `</div>`;
+    } else if(t.type==="self"){
+      html += `<label class="selfdone"><input type="checkbox"><span>I've completed this task.</span></label>`;
+    } else if(t.type==="checklist"){
+      html += `<div class="checklist">`;
+      t.items.forEach((it)=>{ html += `<label class="selfdone"><input type="checkbox"><span>${it}</span></label>`; });
+      html += `</div>`;
+    }
+    html += `<div class="feedback"></div></div>`;
+  });
+  const already = state.done[s.id];
+  html += `<div class="check-row"><button class="check-btn">Check my answers</button>
+      <span class="station-status${already?' done':''}">${already?'✓ Camp complete — trail unlocked':''}</span></div>`;
+  body.innerHTML = html;
+  body.querySelectorAll(".opt input").forEach(r=>{
+    r.addEventListener("change",()=>{
+      const grp = r.closest(".opts");
+      grp.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+      r.closest(".opt").classList.add("sel");
+    });
+  });
+  body.querySelector(".check-btn").addEventListener("click", ()=>checkStation(el, s));
+}
+function checkStation(el, s){
+  const body = el.querySelector(".card-body");
+  let allOk = true;
+  s.tasks.forEach((t,idx)=>{
+    const taskEl = body.querySelector(`.task[data-ti="${idx}"]`);
+    const fb = taskEl.querySelector(".feedback");
+    let ok = false;
+    if(t.type==="gap"){
+      const val = taskEl.querySelector("input").value;
+      ok = t.answers.some(a=>norm(a)===norm(val));
+      fb.textContent = ok? "✓ Correct" : "✗ Not yet — check your form & spelling.";
+    } else if(t.type==="mc"){
+      const sel = taskEl.querySelector("input:checked");
+      taskEl.querySelectorAll(".opt").forEach(o=>o.classList.remove("correct","wrong"));
+      if(sel){ ok = parseInt(sel.value,10)===t.correct;
+        sel.closest(".opt").classList.add(ok?"correct":"wrong");
+        if(!ok) taskEl.querySelectorAll(".opt")[t.correct].classList.add("correct"); }
+      fb.textContent = ok? "✓ Correct" : (sel? "✗ The right answer is highlighted." : "Choose an option.");
+    } else if(t.type==="self"){
+      ok = taskEl.querySelector("input").checked;
+      fb.textContent = ok? "✓ Marked as done" : "Tick the box when finished.";
+    } else if(t.type==="checklist"){
+      const boxes = [...taskEl.querySelectorAll("input")];
+      ok = boxes.every(b=>b.checked);
+      fb.textContent = ok? "✓ All checked" : "Tick every box before moving on.";
+    }
+    fb.className = "feedback " + (ok?"ok":"no");
+    if(!ok) allOk = false;
+  });
+  const status = body.querySelector(".station-status");
+  if(allOk){
+    state.done[s.id] = true; save(state);
+    status.textContent = "✓ Camp complete — trail unlocked"; status.classList.add("done");
+    setTimeout(()=>{ render(); el.scrollIntoView({behavior:"smooth",block:"center"}); }, 600);
+  } else {
+    status.textContent = "Almost! Fix the marked items and check again."; status.classList.remove("done");
+  }
+}
+function updateProgress(){
+  const total = STATIONS.length;
+  const done = STATIONS.filter(s=>state.done[s.id]).length;
+  const pct = Math.round(done/total*100);
+  $("#pctNum").textContent = pct; $("#barFill").style.width = pct + "%";
+  $("#nameLabel").textContent = state.name || "Traveller";
+}
+/* progress code — parseable by the teacher dashboard */
+function progressCode(){
+  const marks = STATIONS.map(s=> state.done[s.id] ? "✓" : "·").join("");
+  const done = STATIONS.filter(s=>state.done[s.id]).length;
+  const who = (state.name||"—").trim() || "—";
+  return `${UNIT}|${who}|${marks}|${done}/${STATIONS.length}`;
+}
+function openModal(html){ $("#modalInner").innerHTML = html; $("#ov").classList.add("show"); }
+function closeModal(){ $("#ov").classList.remove("show"); }
+$("#ov").addEventListener("click", e=>{ if(e.target.id==="ov") closeModal(); });
+function nameModal(){
+  openModal(`<h2>Who's on the trail?</h2>
+    <p>Type the name your teacher will recognise. This stays on your device only.</p>
+    <input type="text" id="nameInput" placeholder="e.g. Lena M. (8C)" value="${(state.name||"").replace(/"/g,'&quot;')}">
+    <div class="modal-actions"><button class="btn" id="nameSave">Start the trail</button></div>`);
+  $("#nameInput").focus();
+  $("#nameSave").addEventListener("click", ()=>{ state.name = $("#nameInput").value.trim(); save(state); updateProgress(); closeModal(); });
+}
+$("#showCode").addEventListener("click", ()=>{
+  openModal(`<h2>📜 Your progress code</h2>
+    <p>Show, read out, or copy this for your teacher. ✓ = done, · = open.</p>
+    <div class="code" id="codeBox">${progressCode()}</div>
+    <div class="modal-actions"><button class="btn small" id="copyCode">Copy</button>
+    <button class="btn" id="closeCode">Close</button></div>`);
+  $("#copyCode").addEventListener("click", ()=>{ navigator.clipboard?.writeText(progressCode()); $("#copyCode").textContent = "Copied ✓"; });
+  $("#closeCode").addEventListener("click", closeModal);
+});
+$("#editName").addEventListener("click", nameModal);
+$("#resetBtn").addEventListener("click", ()=>{
+  openModal(`<h2>Reset the trail?</h2><p>This clears all your progress on this device. It can't be undone.</p>
+    <div class="modal-actions"><button class="btn small" id="cancelReset">Cancel</button>
+    <button class="btn" id="confirmReset">Reset everything</button></div>`);
+  $("#cancelReset").addEventListener("click", closeModal);
+  $("#confirmReset").addEventListener("click", ()=>{ state = {done:{}, name:state.name}; save(state); render(); closeModal(); });
+});
+render();
+if(!state.name) nameModal();
+</script>
+</body>
+</html>

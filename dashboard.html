@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trail Ledger — Teacher Dashboard · Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800&family=Spectral:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe4cf;--paper-2:#e6d7bb;--ink:#2e2417;--ink-soft:#6b5a40;
+    --forest:#3f5a3a;--forest-deep:#2c3f29;--rust:#b4571f;--gold:#c79a3a;
+    --line:#9c8862;--ok:#4f7a45;--shadow:rgba(46,36,23,.18);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Spectral",Georgia,serif;color:var(--ink);background:var(--paper);
+    background-image:radial-gradient(circle at 85% 8%, rgba(199,154,58,.13), transparent 42%);min-height:100vh;line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 18px 80px}
+  header{border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+  .kicker{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);font-weight:600}
+  h1{font-family:"Fraunces";font-weight:800;font-size:clamp(1.8rem,5vw,2.6rem);margin:.1em 0}
+  .sub{font-style:italic;color:var(--ink-soft)}
+
+  .panel{background:var(--paper-2);border:1.5px solid var(--line);border-radius:5px;padding:16px;margin-bottom:22px;box-shadow:0 2px 0 var(--shadow)}
+  .panel h2{font-family:"Fraunces";font-size:1.05rem;margin:0 0 8px}
+  textarea{width:100%;min-height:90px;font-family:"DejaVu Sans Mono",monospace;font-size:.85rem;padding:10px;border:1.5px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .btn{font-family:"Spectral";font-size:.88rem;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:7px 16px;border-radius:3px;cursor:pointer;transition:.15s}
+  .btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.primary{background:var(--forest);color:#fff;border-color:var(--forest-deep)}
+  .btn.primary:hover{background:var(--forest-deep)}
+  .hint{font-size:.8rem;color:var(--ink-soft);font-style:italic;margin-top:8px}
+
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .stat{flex:1;min-width:130px;background:var(--paper-2);border:1.5px solid var(--line);border-radius:5px;padding:12px 14px;text-align:center}
+  .stat .n{font-family:"Fraunces";font-weight:800;font-size:1.9rem;color:var(--forest-deep);line-height:1}
+  .stat .l{font-size:.78rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+
+  .tablewrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:5px;background:var(--paper-2)}
+  table{border-collapse:collapse;width:100%;min-width:760px}
+  th,td{padding:9px 8px;text-align:center;border-bottom:1px solid rgba(156,136,98,.4);font-size:.86rem}
+  th{font-family:"Fraunces";font-weight:600;background:#ddc9a4;position:sticky;top:0;font-size:.78rem;line-height:1.15}
+  th.name,td.name{text-align:left;position:sticky;left:0;background:var(--paper-2);font-weight:600;min-width:150px;border-right:1px solid var(--line)}
+  th.name{background:#ddc9a4;z-index:2}
+  td.cell{font-weight:700}
+  td.done{background:rgba(79,122,69,.18);color:var(--forest-deep)}
+  td.open{color:#bbada0}
+  td.pct{font-family:"Fraunces";font-weight:800}
+  tbody tr:hover td{background:rgba(199,154,58,.12)}
+  tbody tr:hover td.done{background:rgba(79,122,69,.26)}
+  tfoot td{font-size:.76rem;color:var(--ink-soft);background:#e0cfa9;font-style:italic;border-top:2px solid var(--line)}
+  .sortlink{cursor:pointer;text-decoration:underline;color:var(--rust)}
+  .empty{padding:34px;text-align:center;color:var(--ink-soft);font-style:italic}
+  .mini{font-size:.7rem;color:var(--ink-soft);display:block;font-weight:400;font-style:italic}
+  footer{margin-top:26px;font-size:.78rem;color:var(--ink-soft);font-style:italic;border-top:1px solid var(--line);padding-top:14px}
+  .delcol{cursor:pointer;color:var(--rust);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Greenline 4 · The Learning Trail</div>
+    <h1>Trail Ledger — Unit 3</h1>
+    <div class="sub">Class overview. Paste the progress codes your students show you; everything is computed and stored here, on your device only.</div>
+  </header>
+
+  <div class="panel">
+    <h2>① Add / update student codes</h2>
+    <textarea id="input" placeholder="Paste one code per line, e.g.&#10;U3|Lena M. (8C)|✓✓✓·····|3/8&#10;U3|Tom K. (8C)|✓✓······|2/8"></textarea>
+    <div class="row">
+      <button class="btn primary" id="addBtn">Add to ledger</button>
+      <button class="btn" id="copyAll">Copy all codes</button>
+      <button class="btn" id="clearAll">Clear ledger</button>
+    </div>
+    <div class="hint">A student's name updates its existing row (newest code wins), so you can re-paste any time. Nothing is sent anywhere — close the tab and it stays in this browser.</div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tablewrap">
+    <table id="table"><thead></thead><tbody></tbody><tfoot></tfoot></table>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const UNIT = "U3";
+/* Must match the order of STATIONS in index.html */
+const LABELS = [
+  {s:"1",t:"Adj/Adv"},
+  {s:"2",t:"Participles"},
+  {s:"3",t:"Cond II"},
+  {s:"4",t:"Cond III"},
+  {s:"5",t:"Mixed"},
+  {s:"6",t:"Linking"},
+  {s:"7",t:"Comment·Plan"},
+  {s:"8",t:"Comment·Write"}
+];
+const N = LABELS.length;
+const KEY = "ledger_"+UNIT;
+let sortMode = "name"; // "name" | "pct"
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {} }catch(e){ return {} } }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+let data = load();   // { "lena m. (8c)": {name, marks:[bool...]} }
+
+function parseLine(line){
+  line = line.trim();
+  if(!line) return null;
+  const parts = line.split("|").map(p=>p.trim());
+  if(parts.length < 3) return null;
+  if(parts[0].toUpperCase() !== UNIT) return null;
+  const name = parts[1] || "—";
+  const markStr = parts[2] || "";
+  const marks = [];
+  // read the first N symbols: ✓ = done, anything else = open
+  const chars = [...markStr];
+  for(let i=0;i<N;i++){ marks.push(chars[i] === "✓"); }
+  return {name, marks};
+}
+
+function addCodes(text){
+  let added = 0;
+  text.split(/\r?\n/).forEach(line=>{
+    const p = parseLine(line);
+    if(p){ data[p.name.toLowerCase()] = p; added++; }
+  });
+  save(data);
+  render();
+  return added;
+}
+
+function rows(){
+  let arr = Object.values(data).map(r=>{
+    const done = r.marks.filter(Boolean).length;
+    return {...r, done, pct: Math.round(done/N*100)};
+  });
+  if(sortMode==="name") arr.sort((a,b)=>a.name.localeCompare(b.name));
+  else arr.sort((a,b)=> b.pct-a.pct || a.name.localeCompare(b.name));
+  return arr;
+}
+
+function render(){
+  const rs = rows();
+  // stats
+  const total = rs.length;
+  const avg = total? Math.round(rs.reduce((s,r)=>s+r.pct,0)/total) : 0;
+  const finished = rs.filter(r=>r.done===N).length;
+  // find the station most students are stuck before (lowest completion among reached)
+  const colDone = LABELS.map((_,i)=> rs.filter(r=>r.marks[i]).length);
+  let stuckIdx = 0, min = Infinity;
+  colDone.forEach((c,i)=>{ if(c<min){min=c;stuckIdx=i;} });
+  $("#stats").innerHTML = total ? `
+    <div class="stat"><div class="n">${total}</div><div class="l">Students</div></div>
+    <div class="stat"><div class="n">${avg}%</div><div class="l">Class average</div></div>
+    <div class="stat"><div class="n">${finished}</div><div class="l">Finished all 8</div></div>
+    <div class="stat"><div class="n">${LABELS[stuckIdx].t}</div><div class="l">Fewest completions</div></div>` : "";
+
+  // header
+  const thead = $("#table thead");
+  thead.innerHTML = `<tr>
+    <th class="name"><span class="sortlink" id="sortName">Student ▲</span><span class="mini" id="sortPct" style="cursor:pointer">sort by % ▼</span></th>
+    ${LABELS.map(l=>`<th><span>${l.s}</span><span class="mini">${l.t}</span></th>`).join("")}
+    <th>%</th><th></th></tr>`;
+
+  // body
+  const tbody = $("#table tbody");
+  if(!rs.length){
+    tbody.innerHTML = `<tr><td class="empty" colspan="${N+3}">No codes yet. Paste student progress codes above to build the overview.</td></tr>`;
+    $("#table tfoot").innerHTML = "";
+  } else {
+    tbody.innerHTML = rs.map(r=>`<tr>
+      <td class="name">${escapeHtml(r.name)}</td>
+      ${r.marks.map(m=>`<td class="cell ${m?'done':'open'}">${m?'✓':'·'}</td>`).join("")}
+      <td class="pct">${r.pct}%</td>
+      <td><span class="delcol" data-key="${r.name.toLowerCase()}" title="Remove this student">✕</span></td>
+    </tr>`).join("");
+    // footer: per-station completion count
+    $("#table tfoot").innerHTML = `<tr><td class="name">completed by</td>
+      ${colDone.map(c=>`<td>${c}/${total}</td>`).join("")}<td></td><td></td></tr>`;
+  }
+
+  // wire sort + delete
+  const sn = $("#sortName"), sp = $("#sortPct");
+  if(sn) sn.onclick = ()=>{ sortMode="name"; render(); };
+  if(sp) sp.onclick = ()=>{ sortMode="pct"; render(); };
+  document.querySelectorAll(".delcol").forEach(x=> x.onclick=()=>{ delete data[x.dataset.key]; save(data); render(); });
+
+  $("#foot").innerHTML = `Codes stored: ${rs.length} · This page keeps no server connection. Data lives only in this browser's storage and is pseudonymous (only the label students typed). 
+   For a hand-in record, use “Copy all codes”. · Trail Ledger · ${UNIT}`;
+}
+
+function $(s){ return document.querySelector(s); }
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+$("#addBtn").onclick = ()=>{
+  const n = addCodes($("#input").value);
+  $("#input").value = "";
+  $("#addBtn").textContent = n? `Added ${n} ✓` : "No valid codes found";
+  setTimeout(()=>$("#addBtn").textContent="Add to ledger",1600);
+};
+$("#copyAll").onclick = ()=>{
+  const txt = rows().map(r=>`${UNIT}|${r.name}|${r.marks.map(m=>m?'✓':'·').join("")}|${r.done}/${N}`).join("\n");
+  navigator.clipboard?.writeText(txt);
+  $("#copyAll").textContent = "Copied ✓"; setTimeout(()=>$("#copyAll").textContent="Copy all codes",1600);
+};
+$("#clearAll").onclick = ()=>{
+  if(confirm("Clear the whole ledger from this browser? This cannot be undone.")){ data={}; save(data); render(); }
+};
+render();
+</script>
+</body>
+</html>
